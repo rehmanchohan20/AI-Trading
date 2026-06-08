@@ -22,6 +22,10 @@ backend/
     exchange_layer/
       exchange_layer/
         ccxt_exchange.py
+    execution_engine/
+      execution_engine/
+        engine.py
+        reconciliation.py
     risk_management/
       risk_management/
         engine.py
