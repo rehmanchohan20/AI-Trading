@@ -42,6 +42,21 @@ backend/
     ml_pipeline/
       ml_pipeline/
         training.py
+    signal_aggregation/
+      signal_aggregation/
+        engine.py
+    portfolio_management/
+      portfolio_management/
+        service.py
+    tax_reporting/
+      tax_reporting/
+        fifo.py
+    compliance_logging/
+      compliance_logging/
+        audit.py
+    alerting/
+      alerting/
+        router.py
   tests/
 ```
 
@@ -54,11 +69,13 @@ frontend/
     layout.tsx
     page.tsx
   components/
+    AppShell.tsx
     Disclaimer.tsx
+    EquityCurve.tsx
     RiskMeter.tsx
     SignalTable.tsx
   lib/
-    mockData.ts
+    platformData.ts
 ```
 
 ## Infrastructure

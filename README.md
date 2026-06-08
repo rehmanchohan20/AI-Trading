@@ -45,7 +45,7 @@ Live trading is unsupported below USD 50 because exchange minimum notional, lot-
 Python core checks can be run without exchange credentials:
 
 ```powershell
-$env:PYTHONPATH = "backend/packages/trading_core;backend/packages/data_validation;backend/packages/risk_management;backend/packages/fee_drag;backend/packages/backtesting;backend/packages/paper_trading;backend/packages/order_state;backend/packages/exchange_layer;backend/packages/feature_engineering;backend/packages/ml_pipeline;backend/packages/signal_aggregation"
+$env:PYTHONPATH = "backend/packages/trading_core;backend/packages/data_validation;backend/packages/risk_management;backend/packages/fee_drag;backend/packages/backtesting;backend/packages/paper_trading;backend/packages/order_state;backend/packages/exchange_layer;backend/packages/feature_engineering;backend/packages/ml_pipeline;backend/packages/signal_aggregation;backend/packages/portfolio_management;backend/packages/tax_reporting;backend/packages/compliance_logging;backend/packages/alerting"
 python -m unittest discover backend/tests
 ```
 
