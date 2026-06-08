@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-trading-workers
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ai-trading-workers
+  template:
+    metadata:
+      labels:
+        app: ai-trading-workers
+    spec:
+      containers:
+        - name: data-validation
+          image: ghcr.io/example/ai-trading-api:0.1.0
+          command: ["python", "-m", "services.data_validation"]
+          envFrom:
+            - configMapRef:
+                name: ai-trading-config
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+        - name: paper-trading
+          image: ghcr.io/example/ai-trading-api:0.1.0
+          command: ["python", "-m", "services.paper_trading"]
+          envFrom:
+            - configMapRef:
+                name: ai-trading-config
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi

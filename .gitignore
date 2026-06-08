@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+dist/
+build/
+*.egg-info/
+
+# Node
+node_modules/
+.next/
+out/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-lock.yaml
+
+# Secrets and local state
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.sqlite
+*.db
+
+# Data and artifacts
+data/raw/
+data/processed/
+mlruns/
+artifacts/
+*.parquet
+*.csv
+*.pkl
+
+# OS and editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

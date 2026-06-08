@@ -1,0 +1,513 @@
+openapi: 3.0.3
+info:
+  title: AI Trading Platform API
+  version: 0.1.0
+  description: >
+    Phase-gated trading API. This platform does not provide financial advice.
+    All trading involves risk. Past performance is not indicative of future results.
+servers:
+  - url: https://api.example.com/v1
+  - url: http://localhost:8000/v1
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      security: []
+      summary: Service health
+      responses:
+        "200":
+          description: Healthy
+  /auth/login:
+    post:
+      summary: Login and receive short-lived JWT plus refresh token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+  /users/me:
+    get:
+      summary: Current user profile
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+  /api-keys:
+    post:
+      summary: Add encrypted exchange API key
+      description: Keys are encrypted at rest and never returned in plaintext.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApiKeyCreate"
+      responses:
+        "201":
+          description: API key registered
+  /strategies:
+    get:
+      summary: List strategies
+      responses:
+        "200":
+          description: Strategies
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Strategy"
+    post:
+      summary: Create strategy in paper mode
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StrategyCreate"
+      responses:
+        "201":
+          description: Strategy created
+  /phase-gates/{strategyId}/evaluate:
+    post:
+      summary: Evaluate phase gate evidence
+      parameters:
+        - $ref: "#/components/parameters/StrategyId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PhaseGateEvidence"
+      responses:
+        "200":
+          description: Gate result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PhaseGateResult"
+  /market-data/{symbol}/quality:
+    get:
+      summary: Latest data quality score
+      parameters:
+        - $ref: "#/components/parameters/Symbol"
+      responses:
+        "200":
+          description: Quality score
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DataQuality"
+  /signals:
+    get:
+      summary: Recent explainable signals
+      parameters:
+        - name: symbol
+          in: query
+          schema:
+            type: string
+        - name: minConfidence
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 100
+      responses:
+        "200":
+          description: Signals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Signal"
+  /signals/{signalId}/approve-paper:
+    post:
+      summary: Approve a signal for paper execution only
+      parameters:
+        - name: signalId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Paper order intent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderIntent"
+  /risk/validate-order:
+    post:
+      summary: Validate order intent against risk limits and exchange filters
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OrderIntent"
+      responses:
+        "200":
+          description: Risk decision
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RiskDecision"
+  /paper/accounts/{strategyId}:
+    get:
+      summary: Paper account state
+      parameters:
+        - $ref: "#/components/parameters/StrategyId"
+      responses:
+        "200":
+          description: Paper state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaperAccount"
+  /backtests:
+    post:
+      summary: Start backtest job
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BacktestRequest"
+      responses:
+        "202":
+          description: Backtest accepted
+  /orders:
+    get:
+      summary: List orders
+      responses:
+        "200":
+          description: Orders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Order"
+  /orders/{orderId}/cancel:
+    post:
+      summary: Cancel an open order
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Cancellation accepted
+  /admin/kill-switch:
+    post:
+      summary: Cancel all orders and close all live positions
+      description: Admin only. Requires 2FA challenge and audit logging.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason, totpCode]
+              properties:
+                reason:
+                  type: string
+                totpCode:
+                  type: string
+      responses:
+        "202":
+          description: Kill switch activated
+  /tax/reports:
+    post:
+      summary: Generate tax report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [year, method]
+              properties:
+                year:
+                  type: integer
+                method:
+                  type: string
+                  enum: [FIFO, LIFO, HIFO]
+      responses:
+        "202":
+          description: Tax report job accepted
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    StrategyId:
+      name: strategyId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    Symbol:
+      name: symbol
+      in: path
+      required: true
+      schema:
+        type: string
+        example: BTC/USDT
+  schemas:
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+        totpCode:
+          type: string
+    AuthResponse:
+      type: object
+      required: [accessToken, refreshToken, expiresIn]
+      properties:
+        accessToken:
+          type: string
+        refreshToken:
+          type: string
+        expiresIn:
+          type: integer
+          example: 900
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+        role:
+          type: string
+          enum: [admin, trader, read_only, api_only]
+        twofaEnabled:
+          type: boolean
+        liveTradingEnabled:
+          type: boolean
+    ApiKeyCreate:
+      type: object
+      required: [exchange, apiKey, apiSecret, permissions]
+      properties:
+        exchange:
+          type: string
+          enum: [binance_spot, binance_futures, bybit]
+        apiKey:
+          type: string
+        apiSecret:
+          type: string
+        permissions:
+          type: object
+    Strategy:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        phase:
+          type: integer
+        mode:
+          type: string
+          enum: [backtest, paper, shadow, live, halted]
+    StrategyCreate:
+      type: object
+      required: [name, config]
+      properties:
+        name:
+          type: string
+        config:
+          type: object
+    PhaseGateEvidence:
+      type: object
+      required:
+        - sharpe
+        - maxDrawdown
+        - feeAdjustedWinRate
+        - tradeCount
+        - paperDays
+        - paperParityGap
+        - leakageConfirmed
+      properties:
+        sharpe:
+          type: number
+        maxDrawdown:
+          type: number
+        feeAdjustedWinRate:
+          type: number
+        tradeCount:
+          type: integer
+        paperDays:
+          type: integer
+        paperParityGap:
+          type: number
+        leakageConfirmed:
+          type: boolean
+    PhaseGateResult:
+      type: object
+      properties:
+        passed:
+          type: boolean
+        failedCriteria:
+          type: array
+          items:
+            type: string
+        nextPhaseAllowed:
+          type: boolean
+    DataQuality:
+      type: object
+      properties:
+        symbol:
+          type: string
+        exchange:
+          type: string
+        score:
+          type: integer
+        suppressed:
+          type: boolean
+        issues:
+          type: array
+          items:
+            type: string
+    Signal:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        symbol:
+          type: string
+        action:
+          type: string
+          enum: [BUY, SELL, HOLD]
+        confidence:
+          type: integer
+        horizon:
+          type: string
+        explanation:
+          type: object
+        approvedForExecution:
+          type: boolean
+        rejectReason:
+          type: string
+    OrderIntent:
+      type: object
+      required: [symbol, side, orderType, quantity, estimatedPrice, strategyId]
+      properties:
+        strategyId:
+          type: string
+          format: uuid
+        symbol:
+          type: string
+        side:
+          type: string
+          enum: [BUY, SELL]
+        orderType:
+          type: string
+          enum: [MARKET, LIMIT, STOP_LIMIT, OCO, TRAILING_STOP]
+        quantity:
+          type: number
+        estimatedPrice:
+          type: number
+        limitPrice:
+          type: number
+        stopPrice:
+          type: number
+        confidence:
+          type: integer
+    RiskDecision:
+      type: object
+      properties:
+        approved:
+          type: boolean
+        adjustedQuantity:
+          type: number
+        reasons:
+          type: array
+          items:
+            type: string
+        estimatedFee:
+          type: number
+        requiredMoveToProfit:
+          type: number
+    PaperAccount:
+      type: object
+      properties:
+        strategyId:
+          type: string
+        equity:
+          type: number
+        dailyPnl:
+          type: number
+        openPositions:
+          type: array
+          items:
+            type: object
+        parityStatus:
+          type: string
+    BacktestRequest:
+      type: object
+      required: [strategyId, symbol, start, end, timeframe]
+      properties:
+        strategyId:
+          type: string
+          format: uuid
+        symbol:
+          type: string
+        start:
+          type: string
+          format: date-time
+        end:
+          type: string
+          format: date-time
+        timeframe:
+          type: string
+        assumptions:
+          type: object
+    Order:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+        symbol:
+          type: string
+        side:
+          type: string
+        requestedQuantity:
+          type: number
+        fillQuantity:
+          type: number
+        averageFillPrice:
+          type: number

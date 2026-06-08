@@ -1,0 +1,11 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+pydantic==2.10.4
+ccxt==4.5.47
+numpy==2.2.1
+pandas==2.2.3
+scikit-learn==1.6.0
+mlflow==2.19.0
+prometheus-client==0.21.1
+psycopg[binary]==3.2.3
+redis==5.2.1

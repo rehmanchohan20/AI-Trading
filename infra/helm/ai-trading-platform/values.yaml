@@ -1,0 +1,17 @@
+image:
+  repository: ghcr.io/example/ai-trading-api
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+api:
+  replicas: 2
+  port: 8000
+
+config:
+  minLiveAccountUsd: "50"
+  dataQualityMinScore: "70"
+  orderLatencyBudgetMs: "500"
+
+secrets:
+  databaseUrl: ""
+  redisUrl: ""
